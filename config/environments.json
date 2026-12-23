@@ -1,0 +1,5 @@
+{
+  "_comment": "One entry per environment. Both point at Playwright's public TodoMVC demo here; in a real project each one is its own test environment (for example a DEV, QA and UAT sandbox).",
+  "DEV": { "url": "https://demo.playwright.dev/todomvc" },
+  "QA": { "url": "https://demo.playwright.dev/todomvc" }
+}

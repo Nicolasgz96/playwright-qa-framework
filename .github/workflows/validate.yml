@@ -1,0 +1,64 @@
+# Runs on every push and pull request:
+#   1. Nothing that must stay local is in the repository (sessions, keys, traces, workbooks).
+#   2. The TypeScript compiles and the Node scripts have no syntax errors.
+#   3. The logic checks in tests/unit pass (no browser).
+#   4. The end-to-end Regression runs against the public TodoMVC demo.
+# Actions are pinned to full commit SHAs.
+name: Validate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24.x'
+          cache: npm
+      - name: Install dependencies (no browsers)
+        run: npm ci --no-audit --no-fund
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+      - name: Nothing private is in the repository
+        run: node scripts/check-repo-safety.js
+      - name: TypeScript compiles
+        run: npx tsc --noEmit
+      - name: Node scripts have no syntax errors
+        run: for file in scripts/*.js; do node --check "$file"; done
+      - name: Logic checks pass
+        run: npm run test:unit
+
+  e2e:
+    needs: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24.x'
+          cache: npm
+      - name: Install dependencies and Chromium
+        run: |
+          npm ci --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: Regression in DEV
+        run: node scripts/run.js DEV --story Regression

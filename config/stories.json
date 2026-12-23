@@ -1,0 +1,27 @@
+{
+  "_comment": "Every story the runner can test. A story runs only its own specs; Regression runs every part of every story. needsChange: the config/approved-changes.json entry the part tests.",
+  "TODO-101": {
+    "title": "Add todo items",
+    "parts": {
+      "Add": {
+        "checks": "Items from data/todo-add.csv are added, trimmed and counted",
+        "specs": ["tests/todo-add.spec.ts"]
+      }
+    }
+  },
+  "TODO-102": {
+    "title": "Complete and filter todo items",
+    "parts": {
+      "Complete": {
+        "checks": "Completing an item updates the counter and survives a reload",
+        "specs": ["tests/todo-complete.spec.ts"],
+        "needsChange": "TODO-102"
+      },
+      "Filter": {
+        "checks": "Active / Completed filters show the right items; Clear completed removes them",
+        "specs": ["tests/todo-filter.spec.ts"],
+        "needsChange": "TODO-102"
+      }
+    }
+  }
+}

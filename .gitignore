@@ -1,0 +1,26 @@
+# Dependencies (npm install recreates them)
+node_modules/
+
+# Saved login sessions: anyone holding one of these files is signed in as you.
+playwright/.auth/
+
+# Local run output, rebuilt by every run. Traces can hold session cookies.
+/results/
+/playwright-report/
+/test-results/
+blob-report/
+
+# Secrets and local settings
+.env
+.env.*
+!.env.example
+
+# Source workbooks and packages: the suite reads the CSV files in data/.
+*.xlsx
+*.xls
+*.zip
+
+# OS and editor noise
+.DS_Store
+Thumbs.db
+*.log
